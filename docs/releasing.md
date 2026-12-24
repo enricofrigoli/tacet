@@ -69,8 +69,8 @@ diff <(unzip -lv app-release-unsigned.apk | awk '{print $7, $8}') <(unzip -lv ta
    git push origin v0.10
    ```
 
-6. The workflow tests and builds. Then it waits. Open it under **Actions**, look at it and approve the environment `release`.
-7. A few minutes later, the release is there. Install it on a phone as an update.
+6. The workflow tests, builds, signs and publishes without asking again, so push a tag only when the version is ready. A few minutes later, the
+   release is there. Install it on a phone as an update.
 
 Versions that begin with 0 are published as pre-releases. The app finds them all the same.
 
@@ -103,8 +103,9 @@ This is for the maintainer, or for your own copy of the project.
 
    The workflow expects the alias `tacet` and one password for the file and the key.
 
-2. **Create the environment.** Under **Settings > Environments**, add `release`. Require a review by yourself, and allow only tags that match `v*`. On
-   GitHub's free plan, this works only in public repositories.
+2. **Create the environment.** Under **Settings > Environments**, add `release` and allow only tags that match `v*`. No other run can then read the
+   secrets. You can also require a review by yourself, and every release waits for your approval. On GitHub's free plan, both work only in public
+   repositories.
 
 3. **Add the secrets** to this environment, in your own terminal. The second command asks for the password without showing it.
 
