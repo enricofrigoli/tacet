@@ -52,6 +52,9 @@ android {
         compose = true
     }
 
+    // Libraries stay exactly as their authors have published them. Otherwise the app would differ from computer to computer.
+    packaging.jniLibs.keepDebugSymbols += "**/*.so"
+
     // Tables for a signature method that nothing here uses. They come with Tinfoil's library.
     packaging.resources.excludes += "org/bouncycastle/pqc/crypto/picnic/**"
 

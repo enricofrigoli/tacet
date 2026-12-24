@@ -39,6 +39,22 @@ gh attestation verify tacet-0.9.apk --repo OWNER/tacet
 sha256sum --check SHA256SUMS
 ```
 
+**Does this source really give this app?** The build is reproducible: the same commit gives exactly the same file, also on your computer. It helps to
+use Java 17 from [Temurin](https://adoptium.net), like GitHub does.
+
+```
+git checkout v0.9
+./gradlew assembleRelease
+sha256sum app/build/outputs/apk/release/app-release-unsigned.apk
+```
+
+The log of the workflow shows the same number at the end of the job "Test and build". The published file differs from this one only by the signature in it.
+To compare the two, list the checksums of their contents. Only `META-INF/` may differ:
+
+```
+diff <(unzip -lv app-release-unsigned.apk | awk '{print $7, $8}') <(unzip -lv tacet-0.9.apk | awk '{print $7, $8}')
+```
+
 ## Publish a version
 
 1. In `app/build.gradle.kts`, raise `versionCode` by one and set `versionName`. Android refuses updates whose `versionCode` is not higher.
