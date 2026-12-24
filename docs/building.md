@@ -107,9 +107,16 @@ The versions are in `gradle/libs.versions.toml`. Gradle compares every file it d
 changed. After you have changed a library on purpose, write the list again and look at the difference:
 
 ```
-./gradlew --write-verification-metadata sha256 assembleDebug assembleRelease assembleDebugAndroidTest testDebugUnitTest lintRelease
+GRADLE_USER_HOME=/tmp/fresh-gradle ./gradlew --write-verification-metadata sha256 \
+  testDebugUnitTest lintRelease assembleRelease assembleDebug assembleDebugAndroidTest
 git diff gradle/verification-metadata.xml
 ```
+
+The empty folder matters. Gradle does not check files that are already in its cache, so without it, the list can miss files that everybody else has
+to download. Delete the folder afterwards.
+
+The tool `aapt2` is a different file on Linux, macOS and Windows. Gradle writes down only the one for your computer. After an update of the Android
+plugin, add the other two by hand.
 
 Tinfoil's library comes from JitPack, because Tinfoil publishes it only there. `settings.gradle.kts` allows nothing else from JitPack.
 
