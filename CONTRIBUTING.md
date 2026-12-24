@@ -35,7 +35,8 @@ These protect the user. Most of them have tests, and when such a test fails, the
 ## Before you open a pull request
 
 ```
-./gradlew testDebugUnitTest lintRelease assembleRelease
+./gradlew testDebugUnitTest
+./gradlew lintRelease assembleRelease
 ```
 
 Changes to the database, to images, documents, the PDF export or Tinfoil also need the

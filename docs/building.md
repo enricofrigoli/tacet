@@ -46,6 +46,8 @@ the real app, with its own keys and chats.
 The unit tests run on the computer, without a phone, a key or the internet. `TinyServer` plays the providers. The reports are in
 `app/build/reports`.
 
+Some tests measure how long hostile text takes. Run them without lint or another build at the same time, or a slow computer can fail them.
+
 To run one class:
 
 ```

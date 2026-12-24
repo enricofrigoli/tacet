@@ -44,7 +44,17 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - run: ./gradlew testDebugUnitTest lintRelease assembleRelease --console=plain
+      # Alone, because some tests measure how long hostile text takes, and lint would slow them down.
+      - run: ./gradlew testDebugUnitTest --console=plain
+      - run: ./gradlew lintRelease assembleRelease --console=plain
+      - name: Keep the reports of a failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reports
+          path: app/build/reports
+          if-no-files-found: ignore
+          retention-days: 7
       - run: cp app/build/outputs/apk/release/app-release-unsigned.apk release/unsigned.apk && sha256sum release/unsigned.apk
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
