@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Covers the moment before the first screen is drawn. Compose sets the real colours. -->
+<resources>
+    <!-- Seen for a moment before the app has drawn its first page, so it has the colour of a page. -->
+    <style name="Theme.Tacet" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/page</item>
+        <item name="android:windowSplashScreenBackground">@color/page</item>
+    </style>
+</resources>

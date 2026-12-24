@@ -1,0 +1,39 @@
+name: Something does not work
+description: Report a problem with the app
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please leave out API keys and private text, also in screenshots. Everybody can read this page.
+        If chats or keys could be at risk, use **Security > Report a vulnerability** instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: The steps that lead to it help the most. If the app shows a message, copy it.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version of Tacet
+      description: It is at the top of the settings.
+      placeholder: "0.9"
+    validations:
+      required: true
+  - type: input
+    id: phone
+    attributes:
+      label: Phone and Android version
+      placeholder: Pixel 7, Android 17
+    validations:
+      required: true
+  - type: dropdown
+    id: provider
+    attributes:
+      label: Provider
+      options: [OpenRouter, Tinfoil, Anthropic, OpenAI, It has nothing to do with a provider]
+  - type: input
+    id: model
+    attributes:
+      label: Model

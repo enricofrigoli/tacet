@@ -1,0 +1,10 @@
+name: Idea
+description: Something the app could do
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What would you like to do that you cannot do now?
+      description: CONTRIBUTING.md says what the app is meant to be, and what it will not become.
+    validations:
+      required: true

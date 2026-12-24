@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A sound that gets shorter and ends. "Tacet" is what sheet music says when an instrument is silent. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#000000"
+        android:pathData="M3,5.14 a2.14,2.14 0 0 1 4.29,0 V18.86 a2.14,2.14 0 0 1 -4.29,0 Z M9.86,9 a2.14,2.14 0 0 1 4.29,0 V15 a2.14,2.14 0 0 1 -4.29,0 Z M16.71,12 a2.14,2.14 0 0 1 4.29,0 V12 a2.14,2.14 0 0 1 -4.29,0 Z" />
+</vector>
