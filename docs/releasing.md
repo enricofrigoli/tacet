@@ -15,7 +15,7 @@ Android itself refuses an update that was signed with another key. So it is enou
 **Was it signed with Tacet's key?** With the Android SDK on a computer:
 
 ```
-apksigner verify --print-certs tacet-0.9.apk
+apksigner verify --print-certs tacet-0.9.1.apk
 ```
 
 The SHA-256 digest of the certificate has to be
@@ -30,7 +30,7 @@ An app such as AppVerifier shows the same number on the phone.
 tool](https://cli.github.com), and the owner and name of this repository in the place of `OWNER/tacet`:
 
 ```
-gh attestation verify tacet-0.9.apk --repo OWNER/tacet
+gh attestation verify tacet-0.9.1.apk --repo OWNER/tacet
 ```
 
 **Did it arrive in one piece?** `SHA256SUMS` on the release page has the checksum of the file:
@@ -43,7 +43,7 @@ sha256sum --check SHA256SUMS
 use Java 17 from [Temurin](https://adoptium.net), like GitHub does.
 
 ```
-git checkout v0.9
+git checkout v0.9.1
 ./gradlew assembleRelease
 sha256sum app/build/outputs/apk/release/app-release-unsigned.apk
 ```
@@ -52,7 +52,7 @@ The log of the workflow shows the same number at the end of the job "Test and bu
 To compare the two, list the checksums of their contents. Only `META-INF/` may differ:
 
 ```
-diff <(unzip -lv app-release-unsigned.apk | awk '{print $7, $8}') <(unzip -lv tacet-0.9.apk | awk '{print $7, $8}')
+diff <(unzip -lv app-release-unsigned.apk | awk '{print $7, $8}') <(unzip -lv tacet-0.9.1.apk | awk '{print $7, $8}')
 ```
 
 ## Publish a version

@@ -222,11 +222,12 @@ class AppParts(context: Context) {
         scope.launch { chat.deleteOlderThan(System.currentTimeMillis() - days.days.inWholeMilliseconds) }
     }
 
-    /** Deletes the chats, the API keys and the key in the security chip. The settings stay. */
+    /** Deletes the chats, the API keys and the master key. The settings stay, except for what they say about a key. */
     fun eraseEverything() {
         scope.launch {
             chat.eraseHistory {
                 ProviderId.entries.forEach { vault.delete(it) }
+                settings.change { it.copy(knownUse = null) }
                 withContext(Dispatchers.IO) { MasterKey.delete() }
             }
         }

@@ -11,13 +11,14 @@ What the app sends to each provider and how it reads the answers, as of December
 
 ## Common rules
 
-- HTTPS only, one host per provider, no redirects. The key is in the header `Authorization: Bearer …`.
+- HTTPS only, one host per provider, no redirects. The key is in the header `Authorization: Bearer …`. Only Tinfoil's library follows
+  redirects, and only while it loads the proof of the server, without a key.
 - No name, device or user identifier is sent, and not the version of the app. `User-Agent` only names the HTTP library. OpenRouter's optional
   headers with the name of the app are left out.
 - Replies are streamed as server-sent events. Comment lines are skipped. An event that is cut off at the end is dropped.
 - Unknown fields and unknown kinds of events are ignored, because all providers say that new ones can appear at any time.
 - A connection may be silent for 90 seconds. For Anthropic and OpenAI it is 10 minutes, because a model can think that long without a sign.
-- Lists of models are loaded again after six hours, and the public price list after a day.
+- The lists are kept in memory only. While the app runs, lists of models are loaded again after six hours, and the public price list after a day.
 - Images are JPEG in Base64. A document becomes text in front of the question:
 
   ```
@@ -97,7 +98,7 @@ The same format as OpenRouter, with these differences:
 - All requests go through the connection that `TinfoilServer` has checked. The code that counts is `tinfoilsh/confidential-model-router`.
 - `user_cache_secret` separates this app's cached prompts from all others. It is new at every start.
 - `web_search_options` is there only while the search is on. `external_web_access: false` keeps the model from opening addresses. It is set when the
-  chat has a document and the user has not named a page.
+  chat has a document and the user has not named a page. In all other cases the model can open any page.
 - **Check of a key.** The list of models is public, so it says nothing about the key. The app sends a chat without messages, which is refused for
   free, and looks at the reason.
 - **Headers.** `X-Tinfoil-Request-Usage-Metrics: true` asks for the cost. It arrives after the reply in the trailer `X-Tinfoil-Usage-Metrics`,

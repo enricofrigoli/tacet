@@ -18,8 +18,8 @@ android {
         applicationId = "app.tacet.chat"
         minSdk = 36
         targetSdk = 37
-        versionCode = 7
-        versionName = "0.9"
+        versionCode = 8
+        versionName = "0.9.1"
         manifestPlaceholders["label"] = "@string/app_name"
         testInstrumentationRunner = "app.tacet.chat.EmulatorTests"
     }

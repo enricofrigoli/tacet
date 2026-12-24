@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -80,6 +81,7 @@ class SettingsStoreTest {
         val settings = start(file) { it.loaded() }
         assertTrue(settings.isLockOn)
         assertNull(settings.deleteAfterDays)
+        assertFalse(settings.checksForUpdates)
         assertEquals(listOf(ProviderId.OPENROUTER, ProviderId.TINFOIL), ProviderId.entries.filter { settings.allows(it) })
     }
 }

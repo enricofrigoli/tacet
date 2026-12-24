@@ -136,7 +136,7 @@ class SettingsStore(private val store: DataStore<Preferences>, private val scope
         private val FOUND_RELEASE = stringPreferencesKey("found_release")
         private val POSTPONED = stringPreferencesKey("postponed_version")
 
-        /** Stands in for damaged settings. It is the strict choice, so that damage cannot open or allow anything. */
-        val UNREADABLE = preferencesOf(LOCK to true, ALLOW_30_DAYS to false)
+        /** Stands in for damaged settings. It is the strict choice, so that damage cannot open, allow or contact anything. */
+        val UNREADABLE = preferencesOf(LOCK to true, ALLOW_30_DAYS to false, CHECK_UPDATES to false)
     }
 }

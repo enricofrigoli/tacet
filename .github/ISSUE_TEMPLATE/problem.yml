@@ -18,7 +18,7 @@ body:
     attributes:
       label: Version of Tacet
       description: It is at the top of the settings.
-      placeholder: "0.9"
+      placeholder: "0.9.1"
     validations:
       required: true
   - type: input

@@ -104,7 +104,8 @@ While the model works, you see what it searches for. The small button in the rep
 loads none of these pages. They open only when you tap them, in your browser.
 
 If you write the address of a page into your message, the model can also open pages on that server. It cannot open others with
-OpenRouter, because an address can carry text from your chat.
+OpenRouter, because an address can carry text from your chat. With Tinfoil it can open any page, except in a chat with a
+document where you have not written an address.
 
 ## Instructions
 
@@ -173,12 +174,12 @@ normal key.
 | Allow providers that keep chats | Turns Anthropic and OpenAI off completely when it is off | On |
 | OpenRouter account | Says whether your account also refuses companies that keep chats | |
 | Light or dark, Wallpaper colours | The look of the app | System, off |
-| App lock | Asks for your fingerprint or PIN, at once or some minutes after you leave the app, and hides the app in the list of recent apps | Off |
+| App lock | Asks for your fingerprint or PIN, at once or some minutes after you leave the app, and hides the app in the list of recent apps. Needs a screen lock on the phone | Off |
 | Block screenshots | Also blocks recording and sharing the screen | Off |
 | Say when a reply is ready | A notification without text from the chat, only while you are not in the app | Off |
 | Delete old chats by themselves | After 7, 30 or 90 days without a new message | Never |
 | Backup | Exports and imports all chats | |
-| Erase everything | Deletes chats, instructions, the log of costs, the keys and the master key | |
+| Erase everything | Deletes chats, instructions, the log of costs, the keys and the master key. The other settings stay as they are | |
 
 The app lock keeps people out who hold your unlocked phone. The keys and chats are encrypted with or without it.
 

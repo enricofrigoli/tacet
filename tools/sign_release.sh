@@ -7,8 +7,14 @@ umask 077
 cd "$(dirname "$0")/.."
 
 key="${TACET_KEY:-$HOME/.tacet/release.p12}"
-export JAVA_HOME="${JAVA_HOME:-$HOME/sdks/jdk}"
-sdk="$(sed -n 's/^sdk\.dir=//p' local.properties)"
+# The same places as in docs/building.md, in the order in which Gradle looks for them.
+sdk="$(sed -n 's/^sdk\.dir=//p' local.properties 2>/dev/null || true)"
+sdk="${sdk:-${ANDROID_HOME:-}}"
+if [ ! -d "$sdk/build-tools" ]; then
+    echo "The Android SDK was not found. Set ANDROID_HOME to its folder." >&2
+    exit 1
+fi
+keytool="${JAVA_HOME:+$JAVA_HOME/bin/}keytool"
 apksigner="$(ls -d "$sdk"/build-tools/*/apksigner | sort -V | tail -1)"
 out=app/build/outputs/apk/release
 signed="$out/tacet.apk"
@@ -26,7 +32,7 @@ if [ ! -e "$key" ]; then
     echo "Choose a long password and keep it in your password manager."
     mkdir -p "$(dirname "$key")"
     # The name in the certificate is readable in every copy of the app, so it says nothing about you.
-    "$JAVA_HOME/bin/keytool" -genkeypair -keystore "$key" -storetype PKCS12 -alias tacet \
+    "$keytool" -genkeypair -keystore "$key" -storetype PKCS12 -alias tacet \
         -keyalg RSA -keysize 4096 -validity 18000 -dname "CN=Tacet"
 fi
 

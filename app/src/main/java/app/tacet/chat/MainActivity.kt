@@ -4,8 +4,11 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.provider.DocumentsContract
-import android.view.View
 import android.view.WindowManager
+import android.view.autofill.AutofillManager
+import android.view.contentcapture.ContentCaptureManager
+import android.view.textclassifier.TextClassificationManager
+import android.view.textclassifier.TextClassifier
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -43,10 +46,10 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        // Keeps password managers and Android's on-screen text analysis away from keys and chats.
-        window.decorView.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
-        window.decorView.importantForContentCapture =
-            View.IMPORTANT_FOR_CONTENT_CAPTURE_NO_EXCLUDE_DESCENDANTS
+        // Android would analyse what is on the screen and what is selected. Dialogs are windows of their own, so these
+        // switches belong to the whole activity and not to its window.
+        getSystemService(ContentCaptureManager::class.java)?.isContentCaptureEnabled = false
+        getSystemService(TextClassificationManager::class.java).setTextClassifier(TextClassifier.NO_OP)
 
         lifecycleScope.launch {
             combine(parts.settings.settings.filterNotNull(), parts.chat.current, ::Pair)
@@ -67,6 +70,18 @@ class MainActivity : ComponentActivity() {
         // After a rotation, the chat that is open now matters and not the one from the notification.
         if (savedInstanceState == null) receive(intent)
     }
+
+    /**
+     * Keeps password managers away from keys and chats. Compose asks for the autofill service at every text box and does not
+     * look at `importantForAutofill`. The service of a context without a screen does nothing. The one of the application
+     * would not help, because it looks for the activity in front.
+     */
+    override fun getSystemService(name: String): Any? {
+        val isAutofill = name == getSystemServiceName(AutofillManager::class.java)
+        return if (isAutofill) withoutScreen.getSystemService(name) else super.getSystemService(name)
+    }
+
+    private val withoutScreen by lazy { applicationContext.createAttributionContext(null) }
 
     // All of these are part of the activity and not of a screen. The app lock can close the screens while a file is chosen.
     private val newBackup = registerForActivityResult(CreateDocument(BACKUP_TYPE)) { file ->

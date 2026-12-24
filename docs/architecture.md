@@ -120,7 +120,7 @@ Without the permission for notifications, Android shows nothing, and the reply c
 ## App lock
 
 `LockGate` stands in front of all screens. While the settings are loading, nothing is shown. While the lock is closed, the content does not
-exist, so there is nothing to look behind. Damaged settings count as locked.
+exist, so there is nothing to look behind. Damaged settings count as locked, allow no provider that keeps chats and look for no updates.
 
 The lock does not change how anything is encrypted, because the user can turn it off. The state is Compose state and not a flow, so that the
 very first picture after a return shows the lock.
@@ -139,7 +139,8 @@ calculates it from OpenRouter's public list (`PublicModels`), with cached tokens
 
 ## Updates
 
-`UpdateCheck` runs when the app comes to the front, at most once a day, and after a failure at most once an hour. `Releases` asks GitHub for the
+`UpdateCheck` runs when the app comes to the front, at most once a day. After a failure it waits an hour, or until the app
+starts anew. `Releases` asks GitHub for the
 list of releases by the number of the repository, which stays the same if the repository gets another name. It uses the list and not "latest",
 because GitHub leaves pre-releases out there. The newest version that has an `.apk` on `https://github.com/` counts. Versions are compared as
 numbers, so 0.10 is newer than 0.9.
@@ -152,8 +153,9 @@ installation.
 Everything that can go wrong with a provider becomes a `Problem` with one of the kinds in `LlmProvider.kt` and, if there is one, the provider's
 own message. `ProblemText` explains each kind and says what to do next. Errors of the database become a `StoreException`.
 
-A request is never repeated by itself, with one exception: when OpenAI refuses to show the thinking, the same request is sent once more without
-asking for it. The model has not seen the question by then.
+The app does not repeat a request by itself, with one exception: when OpenAI refuses to show the thinking, the same request is sent once more
+without asking for it. The model has not seen the question by then. OkHttp can send a request again when the connection breaks before
+an answer begins. The new one goes to the same host with the same content.
 
 ## Libraries
 

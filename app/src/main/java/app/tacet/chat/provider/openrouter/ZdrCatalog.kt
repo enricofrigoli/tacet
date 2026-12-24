@@ -31,7 +31,10 @@ internal class ZdrCatalog(
     fun keepersOf(model: String): List<String> = keepers[model].orEmpty()
 
     companion object {
-        /** Returns null when the lists do not have the expected form. */
+        /**
+         * Returns null when the lists do not have the expected form. That includes a provider that may keep prompts for a
+         * model that is not named, because then no model would be safe.
+         */
         fun from(userModels: String, zdrEndpoints: String): ZdrCatalog? {
             val models = listIn(userModels) ?: return null
             val endpoints = listIn(zdrEndpoints) ?: return null
@@ -39,7 +42,14 @@ internal class ZdrCatalog(
             // Only a clear "false" counts as strict.
             fun JsonObject.isStrict() = text("safety_retention") == "false"
 
-            val strict = models.filter { model -> byModel[model.text("id")].orEmpty().any { it.isStrict() } }
+            val keepers = endpoints.filterNot { it.isStrict() }
+            if (keepers.any { it.text("model_id").isNullOrEmpty() }) return null
+            // A provider without a name cannot be skipped, so its model cannot be used at all.
+            val unsafe = keepers.filter { it.text("tag").isNullOrEmpty() }.map { it.text("model_id") }.toSet()
+
+            val strict = models.filter { model ->
+                model.text("id") !in unsafe && byModel[model.text("id")].orEmpty().any { it.isStrict() }
+            }
             return ZdrCatalog(
                 models = strict.filter { it.isForText() }.mapNotNull { modelInfo(it) }
                     // The model asks for a search by calling a tool. A provider that may be used must offer that.
@@ -47,9 +57,8 @@ internal class ZdrCatalog(
                         model.copy(canSearch = byModel[model.id].orEmpty().any { it.isStrict() && "tools" in it.texts("supported_parameters") })
                     }
                     .sortedBy { it.name.lowercase() },
-                keepers = endpoints.filterNot { it.isStrict() }
-                    .groupBy({ it.text("model_id").orEmpty() }, { it.text("tag").orEmpty() })
-                    .mapValues { (_, tags) -> tags.filter { it.isNotEmpty() }.distinct() },
+                keepers = keepers.groupBy({ it.text("model_id").orEmpty() }, { it.text("tag").orEmpty() })
+                    .mapValues { (_, tags) -> tags.distinct() },
                 isAccountStrict = (models - strict.toSet()).none { it.isRealModel() },
             )
         }

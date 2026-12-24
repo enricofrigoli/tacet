@@ -89,6 +89,24 @@ class ZdrCatalogTest {
     }
 
     @Test
+    fun `a provider that keeps prompts and cannot be skipped rules out its model`() {
+        val good = listOf(endpoint("a/good", "one", "false"), endpoint("a/other", "one", "false"))
+        val models = listOf(model("a/good"), model("a/other"))
+        for (nameless in listOf(
+            """{"model_id":"a/other","safety_retention":true}""",
+            """{"model_id":"a/other","tag":"","safety_retention":true}""",
+            """{"model_id":"a/other","tag":null}""",
+        )) {
+            val catalog = catalog(models, good + nameless)
+            assertEquals(nameless, listOf("a/good"), catalog.models.map { it.id })
+            assertFalse(nameless, catalog.allows("a/other"))
+        }
+        // Without the name of the model, it could be any of them.
+        val list = (good + """{"tag":"keeper","safety_retention":true}""").toString()
+        assertNull(ZdrCatalog.from("""{"data":$models}""", """{"data":$list}"""))
+    }
+
+    @Test
     fun `accepts nothing that it cannot read`() {
         assertNull(ZdrCatalog.from("{}", """{"data":[]}"""))
         assertNull(ZdrCatalog.from("""{"data":[]}""", "<html>"))

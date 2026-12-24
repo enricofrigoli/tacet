@@ -30,7 +30,7 @@ This is the complete list of addresses that the app contacts by itself.
 | Address | When | What it gets |
 | --- | --- | --- |
 | `openrouter.ai` | You have a key for OpenRouter | The key, your chats, requests for the lists of models and for the use of the key |
-| `openrouter.ai` | You have a key for Anthropic or OpenAI | A request for the public price list, at most once a day, without a key and without anything about you |
+| `openrouter.ai` | You have a key for Anthropic or OpenAI | A request for the public price list, after each start of the app and then at most once a day, without a key and without anything about you |
 | `inference.tinfoil.sh` | You have a key for Tinfoil | First a request for the proof of the server, then the key and your chats |
 | `api.anthropic.com` | You have a key for Anthropic | The key and your chats |
 | `api.openai.com` | You have a key for OpenAI | The key and your chats |
@@ -40,7 +40,7 @@ Every address sees your IP address, as with any connection. If you do not want t
 
 With each message, the provider gets the whole branch of the chat that is on the screen, with its images, the text of its documents
 and the instructions. While the web search is on, it also gets the date. It gets no name, no device information and no
-identifier from this app.
+identifier from this app. Each connection names the library that makes it, as `okhttp` or, for Tinfoil's proof, `tinfoil-kt`.
 
 Links and downloads open in your browser, after a tap.
 
@@ -65,14 +65,17 @@ OpenRouter passes chats on to many companies, and most of the work is to rule ou
 
 1. **The list.** The app loads two lists: the models that your account may use, and the companies with zero data retention
    (`/endpoints/zdr`). A model can be used only if at least one company on the second list runs it *and* does not keep prompts to look for
-   abuse ("Safety Retention"). If something in a list is missing or unclear, the company counts as one that keeps prompts
-   (`ZdrCatalog`). Without the lists, nothing is sent.
+   abuse ("Safety Retention"). If something in a list is missing or unclear, the company counts as one that keeps prompts. If it
+   has no name by which a request could skip it, the model is not offered at all (`ZdrCatalog`). Without the lists, nothing is sent.
 2. **The request.** Every request says `provider.zdr: true` and `provider.data_collection: "deny"`, and names the companies with Safety
    Retention to skip them (`OpenRouterWire`). There is no switch for this, and a refused request is never repeated without it.
 3. **Your account.** The [privacy settings](providers.md#openrouter) at OpenRouter can enforce the same rules a second time. The app tells
    you in the settings when they do not.
 
-What remains: OpenRouter itself reads every request while passing it on. It notes the time, the model and the number of tokens, checks
+What remains: the app loads the lists again when they are older than six hours. If OpenRouter adds a company with Safety Retention
+in between, only the setting of your account rules it out, so do turn that on.
+
+OpenRouter itself reads every request while passing it on. It notes the time, the model and the number of tokens, checks
 every request for child sexual abuse material and may keep one that is flagged. The promise of the companies cannot be checked from
 outside.
 
@@ -87,6 +90,10 @@ checks that
 
 Only then does the app send anything, also the key. If a check fails, nothing is sent and the app says so. When the proof gets old, the
 library checks again.
+
+The request for the proof is the only one of the app that follows a redirect, because the library makes it. It uses HTTPS and
+contains a random number and the version of the library, but no key and nothing from a chat. A wrong server could not answer it with a
+valid proof.
 
 The address is fixed. The library could also pick a nearer server from a list, but then the key would go to addresses that change.
 
@@ -107,7 +114,9 @@ A web address can carry text to a stranger's server. That is a known way to stea
 model to open an address with the secret in it. So the app limits which pages a model can open:
 
 - With OpenRouter, only pages on servers whose address *you* have written into the chat. Addresses in documents do not count.
-- With Tinfoil, the same limit applies as soon as the chat contains a document.
+- With Tinfoil, the model can open any page, because the search runs on the sealed server and Tinfoil looks for hidden instructions
+  in what it finds. In a chat with a document it can open none, until you write an address yourself. From then on it can open any page
+  again, so leave the search off when the chat is private and the document comes from a stranger.
 
 Everything that comes back from the web is only text for the app. No page, image or icon is loaded.
 
@@ -120,8 +129,9 @@ Everything that comes back from the web is only text for the app. No page, image
 - **Reading.** Only the client of a provider can read its key (`KeyReader`). The screens can save and delete keys and see the last four
   characters (`KeySlots`). A key is decrypted for each request and not kept in between.
 - **Sending.** Each connection is tied to one host (`KeyedHttp`). Callers give a path and never a whole address. Redirects are not
-  followed. Only HTTPS is allowed, certificates installed by hand are not trusted, and certificates must appear in the public logs
-  (*certificate transparency*).
+  followed. Only HTTPS is allowed, and certificates installed by hand are not trusted.
+- **Public logs.** The app also asks Android to accept only certificates that appear in the public logs (*certificate transparency*).
+  Android skips this check when it has no current list of these logs, for example on a phone that was offline for months.
 
 There is no certificate pinning except at Tinfoil. Providers can change their certificates at any time, and an outdated pin would lock
 you out.
@@ -160,10 +170,13 @@ when you change or remove the screen lock. It is lost when the app is uninstalle
   passphrases as they like, so choose a long one.
 - **A temporary chat** exists only in memory (`TemporaryRecord`). What is saved is the cost of each reply, with time, model and number of
   tokens. Android also gets no picture of it for the list of recent apps, and the keyboard is asked not to learn from it.
+- **Any other chat** can be seen in the list of recent apps, and the keyboard may learn from what you type there. Google's keyboard keeps
+  such texts in a file of its own on the phone. The app lock and blocked screenshots hide the picture. The keyboard has a setting of its own.
 - **The app lock** is a door in front of the screens and not a second encryption. While it is closed, the chats are not even drawn
-  (`LockGate`). Replies continue behind it.
+  (`LockGate`). Replies continue behind it. It uses the screen lock of the phone, so it is open when the phone has none.
 - **Notifications** are off at the start and never contain text from a chat.
-- **Password managers and Android's text analysis** are kept out of the whole app.
+- **Password managers and Android's text analysis** are kept out of the whole app (`MainActivity`). Otherwise, a password manager could offer
+  to save what you type, and Android would look at what is on the screen or selected.
 - **Logs.** The app writes neither keys nor chats to the phone's log. Chat text never becomes part of a database command, because
   SQLite would repeat it in error messages.
 
@@ -200,6 +213,8 @@ the app gets only what you choose.
 - **The provider.** Tacet can choose strict companies, but it cannot check a promise. Only Tinfoil gives a proof.
 - **Someone who knows the PIN of your phone.** They can also open the app lock.
 - **Your keyboard.** It sees everything you type. Use one that you trust.
+- **Apps that you allow to read the screen**, such as an assistant or a service for accessibility.
+- **Whoever runs your network.** They can see which providers the app contacts and when, but not what it sends.
 - **A weak passphrase** of a backup that gets into the wrong hands.
 - **What a chat says about you.** Text can identify you even without a name.
 

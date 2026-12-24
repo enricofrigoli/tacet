@@ -27,7 +27,7 @@ class EmulatorTests : Instrumentation() {
     override fun onStart() {
         val result = JUnitCore.runClasses(
             ChatDatabaseTest::class.java, PictureReaderTest::class.java, DocumentReaderTest::class.java, IncomingTest::class.java,
-            PdfPrinterTest::class.java, TinfoilServerTest::class.java,
+            MainActivityTest::class.java, PdfPrinterTest::class.java, TinfoilServerTest::class.java,
         )
         val report = buildString {
             append("\n${result.runCount} tests, ${result.failureCount} failed\n")

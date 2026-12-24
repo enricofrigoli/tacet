@@ -50,8 +50,8 @@ If you have Python on a computer, you can test the account itself:
 python3 tools/check_zdr.py
 ```
 
-It asks for the key at a hidden prompt, sends harmless test requests and ends with ALL PASSED when OpenRouter refuses every model
-without zero data retention.
+It asks for the key at a hidden prompt, sends harmless test requests and ends with ALL PASSED when OpenRouter refuses what it should.
+It tries examples from each model group, and not every model.
 
 **Good to know**
 
